@@ -33,7 +33,7 @@ index 89a2cfe..7fa306e 100644
            } else {
 -            WSContentSend_PD(HTTP_SNS_ANALOG, "", type_index + offset, analog);
 +            // IceWeatherstation: "Windfahne (roh)" statt "Analog1" fuer den
-+            // einzigen ADC-Input-Kanal dieses Projekts (GPIO34).
++            // einzigen ADC-Input-Kanal dieses Projekts (GPIO33).
 +            if (1 == type_index + offset) {
 +              WSContentSend_PD(PSTR("{s}Windfahne (roh){m}%d{e}"), analog);
 +            } else {

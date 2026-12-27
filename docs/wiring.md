@@ -32,10 +32,10 @@ Der 38-Pin-DevKitC-V4-Formfaktor (Espressif-Referenzdesign, auch von den meisten
 | 2 | EN | – | |
 | 3 | VP | GPIO36 | |
 | 4 | VN | GPIO39 | |
-| 5 | IO34 | **GPIO34** | ✅ Windfahne (ADC) |
+| 5 | IO34 | GPIO34 | |
 | 6 | IO35 | **GPIO35** | ✅ dBA-Sensor SEN0232 (ADC) |
 | 7 | IO32 | **GPIO32** | ✅ „Option A3" — virtueller uDisplay-Marker fürs OLED, keine physische Funktion (siehe [tasmota-config.md](tasmota-config.md) Abschnitt 6) |
-| 8 | IO33 | GPIO33 | |
+| 8 | IO33 | **GPIO33** | ✅ Windfahne (ADC) |
 | 9 | IO25 | **GPIO25** | ✅ AS3935 IRQ |
 | 10 | IO26 | GPIO26 | |
 | 11 | IO27 | **GPIO27** | ✅ Regenmesser (Counter1) |
@@ -108,7 +108,7 @@ Diese Tabelle listet **jeden physischen Pin/Draht** der Bauteile und wohin er au
 | SEN-15901 Anemometer | Windgeschwindigkeit | Ader A (Reed-Kontakt, polaritätsfrei) | GND | RJ11-Pin: siehe Tabelle unten |
 | SEN-15901 Anemometer | Windgeschwindigkeit | Ader B (Reed-Kontakt, polaritätsfrei) | GPIO14 | ESP32-interner Pull-up i.d.R. ausreichend |
 | SEN-15901 Windfahne | Windrichtung | Ader A (variabler R, polaritätsfrei) | GND | RJ11-Pin: siehe Tabelle unten |
-| SEN-15901 Windfahne | Windrichtung | Ader B (variabler R, polaritätsfrei) | Spannungsteiler-Knoten → GPIO34 | zusätzlich fester Widerstand (empfohlen 10 kΩ, 1%) zwischen 3,3V und diesem Knoten nötig |
+| SEN-15901 Windfahne | Windrichtung | Ader B (variabler R, polaritätsfrei) | Spannungsteiler-Knoten → GPIO33 | zusätzlich fester Widerstand (empfohlen 10 kΩ, 1%) zwischen 3,3V und diesem Knoten nötig |
 
 ### RJ11-Pinbelegung SEN-15901 (verifiziert gegen Fine-Offset-Original-Datenblatt)
 
@@ -158,7 +158,7 @@ graph LR
     ESP32 -->|1-Wire GPIO4| DS18B20
     ESP32 -->|Interrupt GPIO27| RAIN
     ESP32 -->|Interrupt GPIO14| ANEMO
-    ESP32 -->|ADC1 GPIO34| VANE
+    ESP32 -->|ADC1 GPIO33| VANE
     ESP32 -->|ADC1 GPIO35| DBA
     ESP32 -.->|U.FL/IPEX| ANT
 ```
@@ -209,3 +209,15 @@ graph TD
 - ⚠️ **Fallstrick, live gefunden:** Öffnet man die `.fzz` in Fritzing und speichert dort einmal ab, entfernt Fritzing das eingebettete ESP32-Bauteil automatisch aus der Zip-Datei (es wird beim ersten Laden in Fritzings eigene lokale Parts-Datenbank importiert und gilt danach als "lokal vorhanden", nicht mehr bundle-pflichtig) — das **zerstört die Portabilität** auf einem dritten Rechner. Für Bearbeitungen daher: entweder das ESP32-Bauteil einmal dauerhaft in die eigene Fritzing-Installation importieren (dann ist es kein Problem mehr), oder nach jeder Bearbeitung prüfen, ob `part.ESP32_DevKitc_V4_1.fzp` + die 3 zugehörigen SVGs noch in der `.fzz` (als ZIP) enthalten sind.
 
 Weiter mit: [tasmota-config.md](tasmota-config.md) für die Firmware-Seite dieser Verkabelung.
+
+## Fehlersuche Windfahne (Stand 2026-12-27)
+
+Am ersten Gerät liegt die Windfahne auf **IO33**: schwarze Ader an den Knoten (IO33 + 10 kΩ nach 3V3), grüne Ader an GND. Aderfarben können je Exemplar abweichen.
+
+| Beobachtung bei `ANALOG.A1` | Bedeutung |
+|---|---|
+| fest ca. 176 | 0 V am Eingang (niedrigster angezeigter Wert): vom 3V3 kommt nichts am Knoten an |
+| springt bei stillstehender Fahne stark | Knoten offen, Wackelkontakt |
+| stabile Stufen zwischen ca. 290 und 3800 beim Drehen | in Ordnung |
+
+**Bootschleifen-Schutz:** Nach mehreren Neustarts kurz hintereinander (An-/Abstecken, Wackler) setzt Tasmota GPIO-Zuordnung, Regeln und Display zurück. Dann die GPIO-Befehle aus [tasmota-config.md](tasmota-config.md) erneut setzen, `DisplayModel 17`, `CounterDebounce 10`, `AdcParam1 6,0,0,0,0`, `AdcParam2 6,745,3226,30,130`. **Rule1 bleibt aus**, wenn `autoexec.be` das OLED beschreibt, sonst überschreiben sich beide.

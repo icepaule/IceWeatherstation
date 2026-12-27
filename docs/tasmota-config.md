@@ -29,7 +29,7 @@ GPIO25 4672   // AS3935 IRQ
 GPIO4 1312    // DS18x20 (DS18B20-Sonde)
 GPIO27 352    // Counter1 (Regenmesser)
 GPIO14 353    // Counter2 (Anemometer)
-GPIO34 4704   // ADC Input1 (Windfahne)
+GPIO33 4704   // ADC Input1 (Windfahne)
 GPIO35 4864   // ADC Range1 (dBA-Sensor SEN0232)
 ```
 
@@ -70,7 +70,7 @@ DFRobot-Formel laut Datenblatt: **dB = Vout(V) × 50** (0,6V → 30 dBA, 2,6V �
 
 ⚠️ **Zwei Fallen, live an Tasmota 15.5.0(release-tasmota32)-3.3.8 verifiziert und korrigiert (2026-07-18):**
 
-1. **`AdcParam<N>` zählt nach GPIO-Reihenfolge, nicht nach Pin-Nummer.** Die Kanalnummer `N` entspricht der Position unter allen ADC-Rollen-Pins, aufsteigend nach GPIO-Nummer sortiert — **nicht** der GPIO-Nummer selbst. Bei diesem Projekt: GPIO34 (Windfahne, „ADC Input") ist Kanal **1**, GPIO35 (dBA, „ADC Range") ist Kanal **2** → der richtige Befehl ist `AdcParam2`, nicht `AdcParam1`! Zur Kontrolle: Der Echo-Antwort-Wert an erster Stelle im Array ist die tatsächliche GPIO-Nummer, z.B. `{"AdcParam2":[35,...]}` bestätigt Pin 35.
+1. **`AdcParam<N>` zählt nach GPIO-Reihenfolge, nicht nach Pin-Nummer.** Die Kanalnummer `N` entspricht der Position unter allen ADC-Rollen-Pins, aufsteigend nach GPIO-Nummer sortiert — **nicht** der GPIO-Nummer selbst. Bei diesem Projekt: GPIO33 (Windfahne, „ADC Input") ist Kanal **1**, GPIO35 (dBA, „ADC Range") ist Kanal **2** → der richtige Befehl ist `AdcParam2`, nicht `AdcParam1`! Zur Kontrolle: Der Echo-Antwort-Wert an erster Stelle im Array ist die tatsächliche GPIO-Nummer, z.B. `{"AdcParam2":[35,...]}` bestätigt Pin 35.
 2. **Die Schwellwerte sind KEINE Millivolt, sondern ein 0–4095-Pseudo-ADC-Wert** (aus kalibrierter mV-Messung zurückgerechnet, siehe Tasmota-Quellcode `xsns_02_analog.ino`). 0,6V/2,6V müssen erst umgerechnet werden: `mV / 3300 × 4095`.
 
 ```
@@ -94,7 +94,7 @@ Keine native Tasmota-Umrechnung vorhanden. Zwei Optionen:
 **Update 09.08.2026:** Die `VANE_TABLE` in `autoexec.be` ist kein Platzhalter mehr, sondern korrekt aus dem
 offiziellen Fine-Offset-Datenblatt (`DS-15901-Weather_Meter.pdf`, Hersteller der SEN-15901-Sensorik,
 Tabelle "Direction/Resistance") berechnet — über dieselbe Spannungsteiler-Formel wie unser eigener Aufbau
-(`raw = 4095 * Rvane / (10000 + Rvane)`, fester 10-kΩ-Widerstand zwischen 3,3V und GPIO34, identische
+(`raw = 4095 * Rvane / (10000 + Rvane)`, fester 10-kΩ-Widerstand zwischen 3,3V und GPIO33, identische
 Topologie wie im Datenblatt-Beispielschaltbild). Live am (baugleichen) Sensor der Stephan-Variante
 verifiziert — Details und Ausrichtungsprozedur: [stephan/docs/tasmota-config.md](../stephan/docs/tasmota-config.md)
 Abschnitt 5. Kalibrierung reduziert sich damit auf einen rein mechanischen Schritt: Sensor beim Mastaufbau

@@ -59,7 +59,7 @@ Danach ist das Gerät im eigenen WLAN unter seiner IP bzw. `http://tasmota-XXXX.
 Empfohlen über die Web-UI (*Konfiguration → Konfiguriere Modul*) — verhindert falsch nummerierte GPIO-Komponenten-IDs, die sich zwischen Tasmota-Versionen ändern können. Alternativ per Konsole (praktisch fürs Erstflashen ohne WLAN-UI), mit den für dieses Projekt verifizierten Werten (gültig für Tasmota 15.5.0(3.3.8) — bei anderer Version per `GPIO<pin>` gegenprüfen, siehe [tasmota-config.md](tasmota-config.md) Abschnitt 2):
 
 ```
-Backlog GPIO21 640;GPIO22 608;GPIO25 4672;GPIO4 1312;GPIO27 352;GPIO14 353;GPIO34 4704;GPIO35 4864
+Backlog GPIO21 640;GPIO22 608;GPIO25 4672;GPIO4 1312;GPIO27 352;GPIO14 353;GPIO33 4704;GPIO35 4864
 ```
 
 Zuordnung (siehe [wiring.md](wiring.md) für die physische Pin-Tabelle):
@@ -87,7 +87,7 @@ Danach `FriendlyName1` sinnvoll setzen (z.B. „Wetterstation Schuppen“) und n
    AdcParam2 6,745,3226,30,130
    ```
    ⚠️ **Zwei Fallstricke:** (1) Die Kanalnummer in `AdcParam<N>` zählt nach **GPIO-Reihenfolge**, nicht nach GPIO-Nummer — bei Windfahne(34)+dBA(35) ist dBA Kanal **2**, nicht 1 (Echo-Array erste Zahl = tatsächliche GPIO-Nummer, guter Sanity-Check). (2) Die Schwellwerte sind kein Millivolt, sondern ein 0–4095-Pseudo-ADC-Wert (`mV/3300×4095`). Details: [tasmota-config.md](tasmota-config.md) Abschnitt 3.
-3. **Windfahne**: Spannungsteiler mit **festem 10 kΩ-Widerstand zwischen 3,3V und GPIO34**, Windfahne selbst zwischen GPIO34-Knoten und GND. Prüfen: `Status 10` → `ANALOG:{"A1":...}`. Falls `A1` trotz korrektem GPIO nicht erscheint: `AdcParam1 6,0,0,0,0` setzen (Fallstrick: Parameter 4 ≠ 0 unterdrückt die Anzeige komplett, Details [tasmota-config.md](tasmota-config.md) Abschnitt 4).
+3. **Windfahne**: Spannungsteiler mit **festem 10 kΩ-Widerstand zwischen 3,3V und GPIO33**, Windfahne selbst zwischen GPIO33-Knoten und GND. Prüfen: `Status 10` → `ANALOG:{"A1":...}`. Falls `A1` trotz korrektem GPIO nicht erscheint: `AdcParam1 6,0,0,0,0` setzen (Fallstrick: Parameter 4 ≠ 0 unterdrückt die Anzeige komplett, Details [tasmota-config.md](tasmota-config.md) Abschnitt 4).
 4. **Regenmesser + Anemometer** (SEN-15901, RJ11-Pinbelegung siehe [wiring.md](wiring.md)): `CounterDebounce 10` setzen (sonst massives Kontaktprellen/Fehlzählungen). Testpulse: Reed-Kontakte per Hand kurz schließen bzw. Anemometer drehen, `COUNTER:{"C1":...,"C2":...}` sollte hochzählen.
 5. **AS3935**: Auf dem CJMCU-3935-Board heißt die SDA-Leitung **„MOSI"** (kein SDA-Aufdruck), SI→3,3V, CS+MISO→GND, ggf. A0/A1→3,3V. `I2CScan` sollte `0x03` finden. Danach:
    ```
@@ -172,7 +172,7 @@ Details: [enclosure.md](enclosure.md). Kurzfassung:
 
 ## 13. Kalibrierung nach dem Aufbau
 
-- **Windfahne:** Rohe ADC-Werte (GPIO34, `Status 10` → `ANALOG.A1`) für jede der 16 Richtungen real messen (Kompass am Mast drehen) und die Platzhalter-Tabelle `VANE_TABLE` in [autoexec.be](../firmware/berry/autoexec.be) durch die gemessenen Werte ersetzen
+- **Windfahne:** Rohe ADC-Werte (GPIO33, `Status 10` → `ANALOG.A1`) für jede der 16 Richtungen real messen (Kompass am Mast drehen) und die Platzhalter-Tabelle `VANE_TABLE` in [autoexec.be](../firmware/berry/autoexec.be) durch die gemessenen Werte ersetzen
 - **dBA-Sensor:** Falls verfügbar, gegen ein Referenz-Schallpegelmessgerät bei 2-3 bekannten Lautstärken abgleichen
 - **AS3935:** Bei häufigen Fehlalarmen (`disturber`-Events) `AS3935setnf` (Noise-Floor 0–7) nachjustieren — Outdoor-Modus reduziert das bereits deutlich
 

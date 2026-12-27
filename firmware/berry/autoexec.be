@@ -14,7 +14,7 @@ gegen die dann installierte Tasmota-Version pruefen:
 https://tasmota.github.io/docs/Berry/
 
 Aufgaben dieses Skripts:
- 1. Windfahne (GPIO34, ADC1) -> Windrichtung in Grad per Lookup-Tabelle
+ 1. Windfahne (GPIO33, ADC1) -> Windrichtung in Grad per Lookup-Tabelle
  2. Regenmenge der letzten 24h (rollierendes Stunden-Ringpuffer-Fenster aus
     Counter1-Deltas, kein Reset um Mitternacht mehr noetig)
  3. Windgeschwindigkeit in m/s aus Counter2-Deltas (1 Klick/s = 2.4 km/h = 0.667 m/s)
@@ -43,7 +43,7 @@ import json
 import persist
 import mqtt
 
-# Windfahnen-Kalibrierungstabelle: roher ADC-Wert (0-4095, GPIO34/Analog A1)
+# Windfahnen-Kalibrierungstabelle: roher ADC-Wert (0-4095, GPIO33/Analog A1)
 # -> Windrichtung in Grad (0=Nord, im Uhrzeigersinn).
 # Berechnet aus dem offiziellen Fine-Offset-Datenblatt (DS-15901-Weather_Meter.pdf,
 # Hersteller der SEN-15901-Sensorik), Tabelle "Direction/Resistance" - NICHT mehr
@@ -405,7 +405,7 @@ class IceWeather : Driver
       self.last_counter2 = c2
     end
 
-    # Windfahne: rohen ADC-Wert (GPIO34, Analog-Kanal A1) gegen Lookup-Tabelle
+    # Windfahne: rohen ADC-Wert (GPIO33, Analog-Kanal A1) gegen Lookup-Tabelle
     if js.find("ANALOG") != nil && js["ANALOG"].find("A1") != nil
       self.wind_dir_deg = self.closest_direction(js["ANALOG"]["A1"])
     end
